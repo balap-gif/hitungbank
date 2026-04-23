@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALIDASI KOIN HARIAN - 1 Baris Format</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #080a0f;
+            --bg2: #0e1118;
+            --card: #141820;
+            --card2: #1a1f2b;
+            --border: #252a38;
+            --border2: #2f3548;
+            --fg: #e6e8ed;
+            --fg2: #8b92a5;
+            --accent: #00d4a0;
+            --accent2: #00b38a;
+            --accent-dim: rgba(0,212,160,0.08);
+            --accent-glow: rgba(0,212,160,0.2);
+            --gold: #f0b429;
+            --gold-dim: rgba(240,180,41,0.1);
+            --red: #ff5c5c;
+            --red-dim: rgba(255,92,92,0.1);
+            --blue: #4ea8de;
+            --blue-dim: rgba(78,168,222,0.1);
+        }
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden}
+        .bg-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+        .blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.28;animation:bFloat 22s ease-in-out infinite alternate}
+        .b1{width:500px;height:500px;background:#00d4a0;top:-150px;left:-100px}
+        .b2{width:400px;height:400px;background:#f0b429;bottom:-100px;right:-80px;animation-delay:-8s;animation-duration:26s}
+        .b3{width:280px;height:280px;background:#4ea8de;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-15s;opacity:.14}
+        @keyframes bFloat{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.06)}100%{transform:translate(-20px,40px) scale(.95)}}
+        .grid-ov{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,212,160,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,160,.015) 1px,transparent 1px);background-size:60px 60px}
+        .container{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:28px 20px 60px}
+
+        .header{text-align:center;margin-bottom:32px}
+        .header-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid rgba(0,212,160,.15);border-radius:100px;padding:5px 16px;font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+        .header h1{font-size:clamp(24px,4.5vw,40px);font-weight:800;background:linear-gradient(135deg,var(--fg) 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.15;margin-bottom:8px}
+        .header p{color:var(--fg2);font-size:13px;max-width:560px;margin:0 auto}
+
+        .input-section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:24px;transition:border-color .3s,box-shadow .3s}
+        .input-section:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+        .input-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+        .input-label{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+        .input-label i{color:var(--accent)}
+        .input-btns{display:flex;gap:7px}
+        .btn-sm{background:var(--card2);border:1px solid var(--border);color:var(--fg2);padding:6px 14px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit}
+        .btn-sm:hover{background:var(--border);color:var(--fg)}
+        #data-input{width:100%;min-height:130px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--fg);font-family:'Courier New',monospace;font-size:12px;line-height:1.65;resize:vertical;outline:none;transition:border-color .2s}
+        #data-input:focus{border-color:var(--accent)}
+        .input-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px}
+        .opt-label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--fg2);cursor:pointer}
+        .btn-process{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;border:none;padding:11px 28px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 18px var(--accent-glow)}
+        .btn-process:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(0,212,160,.35)}
+        .shortcut-hint{text-align:center;margin-top:6px;font-size:10px;color:var(--fg2);opacity:.4}
+        .shortcut-hint kbd{background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:1px 5px}
+
+        .info-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:16px;font-size:12px}
+        .info-bar .tag{color:var(--accent);font-weight:600}
+        .info-bar .warn{color:var(--gold)}
+
+        /* TABEL STANDAR */
+        .simple-table {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .simple-table-header {
+            background: var(--bg2);
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-copy-table {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--accent);
+            transition: all .2s;
+        }
+        .btn-copy-table:hover { background: var(--accent); color: #000; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 16px; background: var(--bg2); color: var(--fg2); font-size: 11px; font-weight: 600; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(0,212,160,0.03); }
+        .bank-name { font-weight: 700; color: var(--accent); }
+        .jumlah-form { font-weight: 600; color: var(--fg); }
+        .jumlah-koin { font-weight: 700; color: var(--gold); }
+        .row-total { background: var(--bg2); border-top: 1px solid var(--border); }
+        .row-total td { font-weight: 800; padding: 14px 16px; }
+
+        /* FORMAT 1 BARIS - YANG ANDA MINTA */
+        .one-row-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .one-row-header {
+            background: var(--bg2);
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-copy-onerow {
+            background: var(--gold-dim);
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--gold);
+            transition: all .2s;
+        }
+        .btn-copy-onerow:hover { background: var(--gold); color: #000; }
+        .one-row-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .one-row-box {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .one-row-box h3 {
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .one-row-value {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: var(--card);
+            padding: 16px;
+            border-radius: 10px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            border: 1px solid var(--border);
+        }
+        .one-row-value span {
+            display: inline-block;
+            background: var(--accent-dim);
+            padding: 4px 10px;
+            margin: 3px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .bank-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .bank-header-item {
+            font-size: 10px;
+            padding: 4px 8px;
+            background: var(--card2);
+            border-radius: 6px;
+            color: var(--fg2);
+            min-width: 80px;
+            text-align: center;
+        }
+        .bank-header-item strong {
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        .hidden { display: none !important; }
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 11px 24px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: transform .35s, opacity .35s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .btn-copied { background: var(--accent) !important; color: #000 !important; }
+        
+        @media(max-width:700px){
+            th, td { padding: 8px 12px; font-size: 11px; }
+            .bank-header-item { min-width: 60px; font-size: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-fx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-ov"></div>
+
+<div class="container">
+
+    <header class="header">
+        <div class="header-badge"><i class="fas fa-circle"></i> Bank Report System</div>
+        <h1>VALIDASI KOIN HARIAN</h1>
+        <p>Tempel data transaksi → Proses → Deposit Qris jangan di masukan</p>
+    </header>
+
+    <section class="input-section">
+        <div class="input-top">
+            <div class="input-label"><i class="fas fa-paste"></i> Tempel Data Transaksi</div>
+            <div class="input-btns">
+                <button class="btn-sm" id="btn-example"><i class="fas fa-flask"></i> Contoh Data</button>
+                <button class="btn-sm" id="btn-clear"><i class="fas fa-eraser"></i> Bersihkan</button>
+            </div>
+        </div>
+        <textarea id="data-input" placeholder="Paste data transaksi di sini...&#10;Format: tab-separated (No | Tanggal | Username | Tipe | Info Pengirim | Info Bank | Jumlah | Status | Operator)"></textarea>
+        <div class="input-bottom">
+            <label class="opt-label">
+                <input type="checkbox" id="chk-accept" checked>
+                Hanya hitung status <strong style="color:var(--accent)">Accept</strong>
+            </label>
+            <button class="btn-process" id="btn-process"><i class="fas fa-bolt"></i> Proses Data</button>
+        </div>
+        <div class="shortcut-hint">Tekan <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk proses cepat</div>
+    </section>
+
+    <div id="results" class="hidden">
+        <div class="info-bar" id="info-bar"></div>
+        
+        <!-- FORMAT 1: TABEL STANDAR -->
+        <div class="simple-table">
+            <div class="simple-table-header">
+                <h2><i class="fas fa-table"></i> FORMAT 1 - TABEL STANDAR</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-copy-table" id="copy-deposit-table"><i class="fas fa-copy"></i> Copy Deposit</button>
+                    <button class="btn-copy-table" id="copy-withdraw-table"><i class="fas fa-copy"></i> Copy Withdraw</button>
+                </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 20px;">
+                <div style="flex: 1; min-width: 280px;">
+                    <h3 style="margin-bottom: 12px; color: var(--accent);"><i class="fas fa-arrow-down"></i> DEPOSIT</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="deposit-table">
+                            <thead><tr><th>NAMA BANK</th><th>TOTAL FORM</th><th>TOTAL KOIN</th></tr></thead>
+                            <tbody id="deposit-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div style="flex: 1; min-width: 280px;">
+                    <h3 style="margin-bottom: 12px; color: var(--red);"><i class="fas fa-arrow-up"></i> WITHDRAW</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="withdraw-table">
+                            <thead><tr><th>NAMA BANK</th><th>TOTAL FORM</th><th>TOTAL KOIN</th></tr></thead>
+                            <tbody id="withdraw-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== FORMAT 1 BARIS (YANG ANDA MINTA) ========== -->
+        <div class="one-row-section">
+            <div class="one-row-header">
+                <h2><i class="fas fa-grip-lines"></i> FORMAT 2 - 1 BARIS (TOTAL FORM & TOTAL KOIN SEMUA BANK)</h2>
+                <button class="btn-copy-onerow" id="copy-onerow-deposit"><i class="fas fa-copy"></i> Copy 1 Baris Deposit</button>
+                <button class="btn-copy-onerow" id="copy-onerow-withdraw"><i class="fas fa-copy"></i> Copy 1 Baris Withdraw</button>
+            </div>
+            <div class="one-row-container">
+                <!-- DEPOSIT 1 BARIS -->
+                <div class="one-row-box">
+                    <h3><i class="fas fa-arrow-down" style="color: var(--accent);"></i> DEPOSIT - 1 BARIS</h3>
+                    <div class="bank-header-row" id="deposit-bank-header"></div>
+                    <div class="one-row-value" id="deposit-onerow"></div>
+                    <div style="margin-top: 12px; font-size: 11px; color: var(--fg2);">
+                        <i class="fas fa-info-circle"></i> Format: TOTAL FORM BCA | TOTAL KOIN BCA | TOTAL FORM MANDIRI | TOTAL KOIN MANDIRI | ...
+                    </div>
+                </div>
+
+                <!-- WITHDRAW 1 BARIS -->
+                <div class="one-row-box">
+                    <h3><i class="fas fa-arrow-up" style="color: var(--red);"></i> WITHDRAW - 1 BARIS</h3>
+                    <div class="bank-header-row" id="withdraw-bank-header"></div>
+                    <div class="one-row-value" id="withdraw-onerow"></div>
+                    <div style="margin-top: 12px; font-size: 11px; color: var(--fg2);">
+                        <i class="fas fa-info-circle"></i> Format: TOTAL FORM BCA | TOTAL KOIN BCA | TOTAL FORM MANDIRI | TOTAL KOIN MANDIRI | ...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // DAFTAR BANK SESUAI PERMINTAAN
+    const DEP_BANKS = ['BCA', 'MANDIRI', 'BNI', 'BRI', 'Danamon', 'CIMB', 'BSI', 'MAYBANK', 'DANA', 'OVO', 'GOPAY', 'LINK AJA', 'BANK JAGO', 'SEABANK', 'PERMATA', 'USDT / dan lain lain'];
+    const WIT_BANKS = ['BCA', 'MANDIRI', 'BNI', 'BRI', 'Danamon', 'CIMB', 'BSI', 'MAYBANK', 'DANA', 'OVO', 'GOPAY', 'LINK AJA', 'BANK JAGO', 'SEABANK', 'USDT / dan lain lain'];
+
+    function initBanks(list) {
+        const d = {};
+        list.forEach(b => { d[b] = { form: 0, koin: 0 }; });
+        return d;
+    }
+
+    function norm(name) {
+        return name.trim().toUpperCase().replace(/\s+/g, ' ');
+    }
+
+    function matchBank(raw, list) {
+        const n = norm(raw);
+        for (const b of list) if (norm(b) === n) return b;
+        for (const b of list) if (n.includes(norm(b)) || norm(b).includes(n)) return b;
+        return null;
+    }
+
+    function parseNum(s) { 
+        if (!s) return 0;
+        return parseInt(s.toString().replace(/\./g, '').replace(/\D/g, ''), 10) || 0;
+    }
+
+    function fmt(n) { 
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); 
+    }
+
+    function getBank(text, mode) {
+        if (!text || text.trim() === '-,-,-') return null;
+        const p = text.split(',');
+        return mode === 'deposit' ? (p[p.length - 1] || '').trim() : (p[0] || '').trim();
+    }
+
+    function process(raw, onlyAccept) {
+        const lines = raw.split('\n').filter(l => l.trim());
+        const dep = initBanks(DEP_BANKS);
+        const wit = initBanks(WIT_BANKS);
+        let ok = 0, skip = 0;
+
+        lines.forEach(line => {
+            const c = line.split('\t');
+            if (c.length < 9) { skip++; return; }
+            const type = c[3].trim();
+            const status = c[7].trim();
+            const amount = parseNum(c[6]);
+
+            if (type !== 'Deposit' && type !== 'Withdraw') { skip++; return; }
+            if (onlyAccept && status !== 'Accept') { skip++; return; }
+            if (amount <= 0) { skip++; return; }
+
+            const isDep = type === 'Deposit';
+            const bankRaw = getBank(isDep ? c[4] : c[5], isDep ? 'deposit' : 'withdraw');
+            if (!bankRaw) { skip++; return; }
+
+            const list = isDep ? DEP_BANKS : WIT_BANKS;
+            const store = isDep ? dep : wit;
+            const matched = matchBank(bankRaw, list);
+            
+            if (matched && store[matched]) {
+                store[matched].form++;
+                store[matched].koin += amount;
+                ok++;
+            } else { skip++; }
+        });
+        return { dep, wit, ok, skip };
+    }
+
+    // FORMAT 1: Tabel standar
+    function renderSimpleTable(tbodyId, bankList, data) {
+        const tbody = document.getElementById(tbodyId);
+        let html = '';
+        let totalForm = 0;
+        let totalKoin = 0;
+        
+        const activeBanks = bankList.filter(b => data[b].form > 0 || data[b].koin > 0);
+        
+        if (activeBanks.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:40px;">Tidak ada数据</td></tr>';
+            return;
+        }
+        
+        // Tampilkan semua bank sesuai urutan (termasuk yang 0)
+        bankList.forEach(bank => {
+            const formVal = data[bank].form;
+            const koinVal = data[bank].koin;
+            totalForm += formVal;
+            totalKoin += koinVal;
+            const displayForm = formVal === 0 ? '0' : fmt(formVal);
+            const displayKoin = koinVal === 0 ? '0' : fmt(koinVal);
+            html += `<tr><td class="bank-name">${bank}</td><td class="jumlah-form">${displayForm}</td><td class="jumlah-koin">${displayKoin}</td></tr>`;
+        });
+        
+        html += `<tr class="row-total"><td><strong>TOTAL</strong></td><td><strong>${fmt(totalForm)}</strong></td><td><strong>${fmt(totalKoin)}</strong></td></tr>`;
+        tbody.innerHTML = html;
+    }
+
+    // ========== FORMAT 1 BARIS ==========
+    // Menghasilkan string 1 baris: form1, koin1, form2, koin2, ...
+    function getOneRowString(bankList, data) {
+        const values = [];
+        bankList.forEach(bank => {
+            values.push(data[bank].form);
+            values.push(data[bank].koin);
+        });
+        return values.join('\t');
+    }
+
+    // Menampilkan 1 baris di HTML
+    function renderOneRow(bankList, data, containerId, headerId) {
+        const container = document.getElementById(containerId);
+        const headerContainer = document.getElementById(headerId);
+        
+        // Buat header bank
+        let headerHtml = '';
+        bankList.forEach(bank => {
+            headerHtml += `<div class="bank-header-item"><strong>${bank}</strong><br>FORM | KOIN</div>`;
+        });
+        headerContainer.innerHTML = headerHtml;
+        
+        // Buat tampilan nilai dengan warna
+        const values = [];
+        bankList.forEach(bank => {
+            values.push({ form: data[bank].form, koin: data[bank].koin });
+        });
+        
+        let displayHtml = '';
+        values.forEach((val, idx) => {
+            const formDisplay = val.form === 0 ? '0' : fmt(val.form);
+            const koinDisplay = val.koin === 0 ? '0' : fmt(val.koin);
+            displayHtml += `<span style="background: var(--accent-dim);">${formDisplay}</span>`;
+            displayHtml += `<span style="background: var(--gold-dim); color: var(--gold);">${koinDisplay}</span>`;
+            if (idx < values.length - 1) displayHtml += `<span style="background: transparent;">→</span>`;
+        });
+        container.innerHTML = displayHtml;
+        
+        // Juga simpan teks polos di atribut data untuk copy
+        const plainText = getOneRowString(bankList, data);
+        container.setAttribute('data-plain', plainText);
+        
+        return plainText;
+    }
+
+    function copyOneRow(bankList, data, title) {
+        const text = getOneRowString(bankList, data);
+        copyToClipboard(text);
+        
+        // Hitung total bank yang punya data
+        const activeCount = bankList.filter(b => data[b].form > 0 || data[b].koin > 0).length;
+        showToast(`✓ 1 Baris ${title} berhasil disalin (${bankList.length} bank = ${bankList.length * 2} nilai)`, 'check-circle');
+    }
+
+    function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+    }
+
+    function showToast(msg, ico = 'check-circle') {
+        const t = document.getElementById('toast');
+        t.innerHTML = '<i class="fas fa-' + ico + '"></i> ' + msg;
+        t.classList.add('show');
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function copyTableToClipboard(bankList, data, title) {
+        let result = `${title}\n`;
+        result += `NAMA BANK\tTOTAL FORM\tTOTAL KOIN\n`;
+        let totalForm = 0, totalKoin = 0;
+        bankList.forEach(bank => {
+            totalForm += data[bank].form;
+            totalKoin += data[bank].koin;
+            result += `${bank}\t${data[bank].form.toLocaleString('id-ID')}\t${data[bank].koin.toLocaleString('id-ID')}\n`;
+        });
+        result += `TOTAL\t${totalForm.toLocaleString('id-ID')}\t${totalKoin.toLocaleString('id-ID')}`;
+        copyToClipboard(result);
+        showToast(`✓ Tabel ${title} berhasil disalin (${bankList.length} bank)`, 'check-circle');
+    }
+
+    let lastData = null;
+
+    // EVENT PROCESS
+    document.getElementById('btn-process').addEventListener('click', () => {
+        const raw = document.getElementById('data-input').value.trim();
+        if (!raw) { showToast('Tempel data terlebih dahulu', 'exclamation-triangle'); return; }
+
+        const onlyAccept = document.getElementById('chk-accept').checked;
+        lastData = process(raw, onlyAccept);
+
+        document.getElementById('info-bar').innerHTML =
+            '<span><i class="fas fa-check" style="color:var(--accent)"></i> <span class="tag">' + lastData.ok + '</span> baris diproses</span>' +
+            (lastData.skip > 0 ? '<span><i class="fas fa-minus-circle" style="color:var(--gold)"></i> <span class="warn">' + lastData.skip + '</span> baris dilewati</span>' : '') +
+            '<span><i class="fas fa-filter"></i> Filter: ' + (onlyAccept ? 'Hanya Accept' : 'Semua Status') + '</span>';
+
+        // FORMAT 1: Tabel standar
+        renderSimpleTable('deposit-tbody', DEP_BANKS, lastData.dep);
+        renderSimpleTable('withdraw-tbody', WIT_BANKS, lastData.wit);
+        
+        // FORMAT 2: 1 Baris
+        renderOneRow(DEP_BANKS, lastData.dep, 'deposit-onerow', 'deposit-bank-header');
+        renderOneRow(WIT_BANKS, lastData.wit, 'withdraw-onerow', 'withdraw-bank-header');
+
+        document.getElementById('results').classList.remove('hidden');
+        setTimeout(() => document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        showToast('Berhasil memproses ' + lastData.ok + ' transaksi');
+    });
+
+    // EVENT COPY BUTTONS
+    document.getElementById('copy-deposit-table').addEventListener('click', () => {
+        if (!lastData) { showToast('Tidak ada data', 'exclamation-triangle'); return; }
+        copyTableToClipboard(DEP_BANKS, lastData.dep, 'TOTAL DEPOSIT');
+    });
+    document.getElementById('copy-withdraw-table').addEventListener('click', () => {
+        if (!lastData) { showToast('Tidak ada data', 'exclamation-triangle'); return; }
+        copyTableToClipboard(WIT_BANKS, lastData.wit, 'TOTAL WITHDRAW');
+    });
+    document.getElementById('copy-onerow-deposit').addEventListener('click', () => {
+        if (!lastData) { showToast('Tidak ada data', 'exclamation-triangle'); return; }
+        copyOneRow(DEP_BANKS, lastData.dep, 'DEPOSIT');
+    });
+    document.getElementById('copy-onerow-withdraw').addEventListener('click', () => {
+        if (!lastData) { showToast('Tidak ada data', 'exclamation-triangle'); return; }
+        copyOneRow(WIT_BANKS, lastData.wit, 'WITHDRAW');
+    });
+
+    // Contoh data
+    document.getElementById('btn-example').addEventListener('click', () => {
+        document.getElementById('data-input').value =
+`1\t2026-04-20 23:53:26\ttitik456\tDeposit\tTitik asianingsih ,082178244523,DANA\tBRI,033201174100501,Ahmad Imansah\t50,000\tAccept\thokbentoto_deposi
+2\t2026-04-21 22:44:01\tandi1212\tWithdraw\t-,-,-\tMANDIRI,1090021575899,Syaharuddin sadi\t200,000\tAccept\tHOKBENCELVIN276
+3\t2026-04-21 08:15:00\tbudi88\tDeposit\tBudi Santoso ,081345678901,BCA\tBCA,0123456789,Budi Santoso\t150,000\tAccept\toperator1
+4\t2026-04-21 09:30:00\tsiti123\tWithdraw\t-,-,-\tBNI,0987654321,Siti Aminah\t300,000\tAccept\toperator2
+5\t2026-04-21 10:00:00\trina456\tDeposit\tRina Wati ,087654321098,OVO\tBRI,033201174100502,Rina Wati\t75,000\tAccept\toperator3
+6\t2026-04-21 11:20:00\tdedi789\tDeposit\tDedi Kurniawan ,089876543210,GOPAY\tBCA,0123456790,Dedi Kurniawan\t100,000\tAccept\toperator4
+7\t2026-04-21 12:45:00\tmaya321\tWithdraw\t-,-,-\tBCA,0123456791,Maya Putri\t500,000\tAccept\toperator5
+8\t2026-04-21 13:10:00\trudi654\tDeposit\tRudi Hartono ,081122334455,MANDIRI\tMANDIRI,1090021575900,Rudi Hartono\t250,000\tAccept\toperator6
+9\t2026-04-21 14:30:00\tlina987\tWithdraw\t-,-,-\tDANA,082188990011,Lina Marlina\t80,000\tAccept\toperator7
+10\t2026-04-21 15:00:00\tfajar111\tDeposit\tFajar Nugroho ,085566778899,LINK AJA\tBSI,1234567890123,Fajar Nugroho\t120,000\tAccept\toperator8
+11\t2026-04-21 15:45:00\tgita222\tDeposit\tGita Savitri ,081234567890,QRIS\tCIMB,8001234567,Gita Savitri\t60,000\tAccept\toperator9
+12\t2026-04-21 16:30:00\thadi333\tWithdraw\t-,-,-\tBSI,1234567890124,Hadi Prasetyo\t400,000\tAccept\toperator10
+13\t2026-04-21 17:00:00\tira444\tDeposit\tIra Rahmawati ,087890123456,Danamon\tDanamon,0034567890,Ira Rahmawati\t90,000\tAccept\toperator11
+14\t2026-04-21 18:15:00\tjoko555\tDeposit\tJoko Widodo ,081200123456,SEABANK\tBRI,033201174100503,Joko Widodo\t200,000\tAccept\toperator12
+15\t2026-04-21 19:00:00\tkiki666\tWithdraw\t-,-,-\tMANDIRI,1090021575901,Kiki Amelia\t350,000\tReject\toperator13
+16\t2026-04-21 19:30:00\tlulu777\tDeposit\tLulu Zakiah ,082345678901,BANK JAGO\tBANK JAGO,1098765432,Lulu Zakiah\t180,000\tAccept\toperator14
+17\t2026-04-21 20:00:00\tmomo888\tWithdraw\t-,-,-\tSEABANK,9012345678,Momo Setiawan\t150,000\tAccept\toperator15
+18\t2026-04-21 20:45:00\tnana999\tDeposit\tNana Suryana ,085678901234,USDT\tBRI,033201174100504,Nana Suryana\t1,000,000\tAccept\toperator16
+19\t2026-04-21 21:30:00\tosep000\tDeposit\tOsep Supriatna ,089012345678,PERMATA\tPERMATA,4567890123,Osep Supriatna\t300,000\tAccept\toperator17
+20\t2026-04-21 22:00:00\tpipi111\tWithdraw\t-,-,-\tCIMB,8001234568,Pipi Rahayu\t250,000\tAccept\toperator18`;
+        showToast('Contoh data berhasil dimuat', 'flask');
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+        document.getElementById('data-input').value = '';
+        document.getElementById('results').classList.add('hidden');
+        lastData = null;
+        showToast('Data berhasil dibersihkan', 'eraser');
+    });
+
+    document.getElementById('data-input').addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-process').click(); }
+    });
+</script>
+
+</body>
+</html>
